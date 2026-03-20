@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OGA Warehouse Pro v2.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary:#8B1A1A; --primary-dark:#6B1010; --accent:#E8A020;
+  --bg:#F5F5F7; --surface:#FFFFFF; --surface2:#FAFAFA; --border:#E5E5EA;
+  --text:#1C1C1E; --text2:#636366; --text3:#AEAEB2;
+  --success:#34C759; --warning:#FF9500; --danger:#FF3B30;
+  --info:#007AFF; --purple:#AF52DE;
+  --sidebar-w:220px; --header-h:60px; --radius:12px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.06);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'IBM Plex Sans Thai',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+a{text-decoration:none;color:inherit;}
+
+/* ── LOGIN ─────────────────────────────── */
+#loginScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#8B1A1A 0%,#C0392B 50%,#E8A020 100%);}
+.login-box{background:white;border-radius:20px;padding:40px;width:400px;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+.login-logo{text-align:center;margin-bottom:28px;}
+.login-logo-icon{width:60px;height:60px;background:linear-gradient(135deg,#8B1A1A,#C0392B);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:white;margin:0 auto 12px;}
+.login-logo h2{font-size:22px;font-weight:700;color:var(--primary);}
+.login-logo p{color:var(--text2);font-size:13px;margin-top:4px;}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:13px;font-weight:500;color:var(--text2);margin-bottom:6px;}
+.form-group input,.form-group select{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit;outline:none;transition:border-color .2s;background:var(--surface2);}
+.form-group input:focus,.form-group select:focus{border-color:var(--primary);background:white;}
+.btn-login{width:100%;padding:13px;background:var(--primary);color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s;}
+.btn-login:hover{background:var(--primary-dark);}
+
+/* ── APP LAYOUT ─────────────────────────── */
+#app{display:none;flex:1;}
+.sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;background:var(--primary);display:flex;flex-direction:column;z-index:100;overflow-y:auto;}
+.sidebar-logo{padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:10px;}
+.sidebar-logo-icon{width:38px;height:38px;background:rgba(255,255,255,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:white;}
+.sidebar-logo-text{color:white;}
+.sidebar-logo-text h3{font-size:13px;font-weight:700;}
+.sidebar-logo-text p{font-size:10px;opacity:.7;margin-top:1px;}
+.user-badge{margin:12px;padding:10px 12px;background:rgba(255,255,255,.12);border-radius:10px;display:flex;align-items:center;gap:8px;}
+.user-avatar{width:30px;height:30px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;flex-shrink:0;}
+.user-info{flex:1;min-width:0;}
+.user-info p{color:white;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.user-info span{color:rgba(255,255,255,.6);font-size:10px;}
+nav{flex:1;padding:8px 0;}
+.nav-section{padding:8px 14px 4px;font-size:10px;color:rgba(255,255,255,.45);font-weight:600;letter-spacing:.8px;text-transform:uppercase;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;transition:all .15s;border-radius:8px;margin:1px 8px;}
+.nav-item:hover{background:rgba(255,255,255,.12);}
+.nav-item.active{background:rgba(255,255,255,.2);}
+.nav-item .icon{width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.nav-item span{color:rgba(255,255,255,.88);font-size:13px;font-weight:500;}
+.nav-item.active span{color:white;font-weight:600;}
+.sidebar-footer{padding:12px;border-top:1px solid rgba(255,255,255,.12);}
+.btn-logout{width:100%;padding:9px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.8);border:none;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s;}
+.btn-logout:hover{background:rgba(255,255,255,.2);color:white;}
+
+/* ── HEADER ─────────────────────────────── */
+.header{position:fixed;top:0;left:var(--sidebar-w);right:0;height:var(--header-h);background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;z-index:50;}
+.header-search{flex:1;max-width:340px;display:flex;align-items:center;background:var(--bg);border-radius:10px;padding:8px 14px;gap:8px;}
+.header-search input{border:none;background:transparent;font-size:13px;font-family:inherit;outline:none;flex:1;color:var(--text);}
+.header-right{display:flex;align-items:center;gap:12px;margin-left:auto;}
+.notif-btn{position:relative;width:36px;height:36px;border-radius:10px;background:var(--bg);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.notif-badge{position:absolute;top:6px;right:6px;width:8px;height:8px;background:var(--danger);border-radius:50%;border:2px solid white;}
+.user-chip{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--bg);border-radius:10px;cursor:pointer;}
+.user-chip-avatar{width:28px;height:28px;background:var(--primary);border-radius:7px;display:flex;align-items:center;justify-content:center;color:white;font-size:11px;font-weight:700;}
+.user-chip p{font-size:13px;font-weight:600;}
+.user-chip span{font-size:11px;color:var(--text2);}
+.data-source-badge{padding:5px 10px;border-radius:8px;font-size:11px;font-weight:600;display:flex;align-items:center;gap:5px;cursor:pointer;border:1.5px solid;}
+.data-source-badge.badge-gray{color:var(--text2);border-color:var(--border);background:var(--bg);}
+.data-source-badge.sheets{color:#0F9D58;border-color:#0F9D58;background:#F0FBF5;}
+.data-source-badge.sql{color:#007AFF;border-color:#007AFF;background:#F0F8FF;}
+.pulse{animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* ── MAIN ────────────────────────────────── */
+.main{margin-left:var(--sidebar-w);margin-top:var(--header-h);min-height:calc(100vh - var(--header-h));padding:24px;}
+.page{display:none;}
+.page.active{display:block;}
+.page-header{margin-bottom:24px;}
+.page-header h1{font-size:22px;font-weight:700;}
+.page-header p{color:var(--text2);font-size:13px;margin-top:4px;}
+
+/* ── STAT CARDS ──────────────────────────── */
+.stat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:24px;}
+.stat-card{border-radius:var(--radius);padding:18px;position:relative;overflow:hidden;cursor:pointer;transition:transform .15s;}
+.stat-card:hover{transform:translateY(-2px);}
+.stat-icon{font-size:24px;margin-bottom:10px;}
+.stat-value{font-size:28px;font-weight:800;color:white;line-height:1;}
+.stat-label{font-size:12px;color:rgba(255,255,255,.8);margin-top:6px;font-weight:500;}
+.stat-card::after{content:'';position:absolute;right:-20px;bottom:-20px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.1);}
+.sc1{background:linear-gradient(135deg,#667EEA,#764BA2);}
+.sc2{background:linear-gradient(135deg,#F093FB,#F5576C);}
+.sc3{background:linear-gradient(135deg,#4FACFE,#00F2FE);}
+.sc4{background:linear-gradient(135deg,#43E97B,#38F9D7);}
+.sc5{background:linear-gradient(135deg,#FA709A,#FEE140);}
+.sc6{background:linear-gradient(135deg,#0BA360,#3CBA92);}
+
+/* ── CARD ────────────────────────────────── */
+.card{background:white;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.card-title{font-size:15px;font-weight:700;}
+.card-actions{display:flex;gap:8px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+
+/* ── TABLE ───────────────────────────────── */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead th{padding:10px 14px;text-align:left;font-size:12px;font-weight:600;color:var(--text2);background:var(--bg);border-bottom:1px solid var(--border);}
+tbody td{padding:11px 14px;font-size:13px;border-bottom:1px solid var(--border);}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:var(--bg);}
+.th-action{text-align:right;}.td-action{text-align:right;white-space:nowrap;}
+
+/* ── BADGES ──────────────────────────────── */
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:600;}
+.badge-green{background:#E8F9ED;color:#1A7A3A;}
+.badge-red{background:#FEE8E8;color:#C0392B;}
+.badge-blue{background:#E8F0FE;color:#1557B0;}
+.badge-orange{background:#FFF3E0;color:#D4600A;}
+.badge-purple{background:#F3E8FF;color:#6B21A8;}
+.badge-gray{background:#F0F0F5;color:var(--text2);}
+
+/* ── MOVEMENT ────────────────────────────── */
+.mv-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.mv-receive{background:#E8F9ED;}.mv-issue{background:#FEE8E8;}
+.mv-transfer{background:#E8F0FE;}.mv-adjust{background:#FFF3E0;}
+.mv-list{display:flex;flex-direction:column;}
+.mv-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+.mv-item:last-child{border-bottom:none;}
+.mv-info{flex:1;}.mv-info h4{font-size:13px;font-weight:600;}.mv-info p{font-size:12px;color:var(--text2);margin-top:2px;}
+.mv-qty{font-size:14px;font-weight:700;}.mv-qty.pos{color:var(--success);}.mv-qty.neg{color:var(--danger);}
+.mv-time{font-size:11px;color:var(--text3);}
+
+/* ── BUTTONS ─────────────────────────────── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:all .15s;white-space:nowrap;}
+.btn-primary{background:var(--primary);color:white;}.btn-primary:hover{background:var(--primary-dark);}
+.btn-success{background:var(--success);color:white;}
+.btn-danger{background:var(--danger);color:white;}
+.btn-info{background:var(--info);color:white;}
+.btn-warning{background:var(--warning);color:white;}
+.btn-ghost{background:var(--bg);color:var(--text);border:1px solid var(--border);}.btn-ghost:hover{background:var(--border);}
+.btn-sm{padding:5px 10px;font-size:12px;}.btn-xs{padding:3px 8px;font-size:11px;border-radius:6px;}
+.btn:disabled{opacity:.6;cursor:not-allowed;}
+
+/* ── FORMS ───────────────────────────────── */
+.form-row{display:grid;gap:14px;margin-bottom:14px;}
+.form-row-2{grid-template-columns:1fr 1fr;}.form-row-3{grid-template-columns:1fr 1fr 1fr;}.form-row-4{grid-template-columns:1fr 1fr 1fr 1fr;}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:12px;font-weight:600;color:var(--text2);}
+.field input,.field select,.field textarea{padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:inherit;outline:none;transition:border-color .2s;background:white;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);}
+.field textarea{resize:vertical;min-height:72px;}
+.field-required label::after{content:' *';color:var(--danger);}
+.switch-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
+.switch-row:last-child{border-bottom:none;}
+.switch-label h4{font-size:13px;font-weight:600;}.switch-label p{font-size:11px;color:var(--text2);margin-top:2px;}
+.switch{position:relative;display:inline-block;width:44px;height:24px;}
+.switch input{opacity:0;width:0;height:0;}
+.slider{position:absolute;cursor:pointer;inset:0;background:#D1D1D6;border-radius:24px;transition:.3s;}
+.slider::before{content:'';position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:white;border-radius:50%;transition:.3s;}
+input:checked+.slider{background:var(--primary);}
+input:checked+.slider::before{transform:translateX(20px);}
+.section-divider{border:none;border-top:1px solid var(--border);margin:16px 0;}
+
+/* ── MODAL ───────────────────────────────── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.show{display:flex;}
+.modal{background:white;border-radius:16px;width:100%;max-height:90vh;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);animation:modalIn .2s ease;}
+@keyframes modalIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.modal-sm{max-width:460px;}.modal-md{max-width:640px;}.modal-lg{max-width:880px;}.modal-xl{max-width:1100px;}
+.modal-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.modal-header h3{font-size:16px;font-weight:700;}
+.modal-close{width:30px;height:30px;border-radius:8px;border:none;background:var(--bg);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;color:var(--text2);}
+.modal-body{padding:22px;overflow-y:auto;flex:1;}
+.modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-shrink:0;}
+
+/* ── BARCODE DESIGNER ────────────────────── */
+.bc-canvas-wrap{background:#F0F0F5;border-radius:12px;padding:20px;display:flex;align-items:center;justify-content:center;min-height:200px;}
+.bc-preview-label{background:transparent;display:flex;align-items:center;justify-content:center;}
+.print-label{background:white;border:1px solid #E5E5EA;border-radius:6px;padding:10px 16px;box-shadow:0 2px 8px rgba(0,0,0,.10);display:inline-flex;flex-direction:column;align-items:center;gap:4px;}
+.print-label img{display:block;max-width:200px;height:auto;}
+.pl-name{font-size:12px;font-weight:700;text-align:center;max-width:220px;word-break:break-word;}
+.pl-sku{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.5px;text-align:center;}
+.pl-price{font-size:13px;font-weight:800;color:#C0392B;}
+.pl-meta{font-size:9px;color:#636366;text-align:center;line-height:1.5;}
+
+/* ── SETTINGS TABS ───────────────────────── */
+.settings-tabs{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:12px;margin-bottom:20px;flex-wrap:wrap;}
+.settings-tab{padding:8px 14px;border-radius:9px;font-size:13px;font-weight:500;cursor:pointer;color:var(--text2);transition:all .15s;white-space:nowrap;}
+.settings-tab.active{background:white;color:var(--primary);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1);}
+
+/* ── CHART ───────────────────────────────── */
+.chart-wrap{position:relative;height:180px;}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:100%;padding-top:20px;}
+.bar-group{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bar{width:100%;border-radius:6px 6px 0 0;transition:height .5s;cursor:pointer;}
+.bar-label{font-size:10px;color:var(--text2);text-align:center;line-height:1.2;}
+.bar-val{font-size:11px;font-weight:700;color:var(--text);}
+
+/* ── TOAST ───────────────────────────────── */
+.toast-container{position:fixed;top:80px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px;}
+.toast{padding:12px 16px;border-radius:10px;font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);animation:toastIn .3s ease;max-width:320px;display:flex;align-items:center;gap:10px;}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+.toast-success{background:var(--success);color:white;}
+.toast-error{background:var(--danger);color:white;}
+.toast-info{background:var(--info);color:white;}
+.toast-warning{background:var(--warning);color:white;}
+
+/* ── MISC ────────────────────────────────── */
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty-state{text-align:center;padding:40px;color:var(--text2);}
+.empty-icon{font-size:48px;margin-bottom:12px;opacity:.4;}
+.search-bar{display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap;}
+.search-input-wrap{flex:1;min-width:200px;display:flex;align-items:center;background:var(--bg);border-radius:10px;padding:9px 14px;gap:8px;border:1.5px solid var(--border);}
+.search-input-wrap input{border:none;background:transparent;font-size:13px;font-family:inherit;outline:none;flex:1;}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:500;background:var(--bg);color:var(--text2);border:1px solid var(--border);}
+.inline-actions{display:flex;gap:4px;}
+.report-tab-content{display:none;}
+
+/* ── PRINT ───────────────────────────────── */
+@media print {
+  body>*:not(#printArea){display:none!important;}
+  #printArea{display:block!important;position:fixed!important;top:0!important;left:0!important;width:100%!important;height:auto!important;background:white!important;z-index:99999!important;padding:0!important;margin:0!important;}
+  #printArea .print-label-grid{display:flex!important;flex-wrap:wrap!important;}
+  #printArea .print-label{display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;border:.5px solid #ccc!important;padding:4px 8px!important;background:white!important;page-break-inside:avoid!important;box-sizing:border-box!important;}
+  #printArea .print-label img{display:block!important;max-width:100%!important;height:auto!important;}
+  #printArea .pl-name{font-size:9pt!important;font-weight:700!important;text-align:center!important;}
+  #printArea .pl-sku{font-family:monospace!important;font-size:7pt!important;}
+  #printArea .pl-price{font-size:9pt!important;font-weight:800!important;color:#C0392B!important;}
+  #printArea .pl-meta{font-size:6.5pt!important;color:#555!important;text-align:center!important;}
+  @page{margin:5mm;}
+}
+@media(max-width:1200px){.stat-grid{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:900px){.stat-grid{grid-template-columns:repeat(2,1fr);}.grid-2,.grid-3{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN ════════════════════════════════════════════════════════ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">
+     <!-- <div class="login-logo-icon">OGA</div>-->
+      <img src="images.png" alt="OGA Logo" style="width: 80px; height: 80px; border-radius: 8px; object-fit: contain; margin-right: 10px;">
+      <h2>OGA Warehouse Pro</h2>
+      <p>ระบบจัดการคลังสินค้า v2.1</p>
+    </div>
+    <div class="form-group">
+      <label>อีเมล / Username</label>
+      <input type="email" id="loginEmail" value="pitak.juy@gmail.com" placeholder="อีเมล">
+    </div>
+    <div class="form-group">
+      <label>รหัสผ่าน</label>
+      <input type="password" id="loginPass" value="admin1234" placeholder="รหัสผ่าน">
+    </div>
+    <div class="form-group">
+      <label>แหล่งข้อมูล</label>
+      <select id="loginSource">
+        <option value="local">💾 Local Storage (Demo)</option>
+        <option value="sheets">📊 Google Sheets</option>
+        <option value="mysql">🛢 MySQL</option>
+        <option value="postgresql">🐘 PostgreSQL</option>
+        <option value="mssql">🪟 SQL Server</option>
+      </select>
+    </div>
+    <button class="btn-login" onclick="doLogin()">🔐 เข้าสู่ระบบ</button>
+    <p style="text-align:center;font-size:12px;color:var(--text3);margin-top:16px;">OGA International Co., Ltd. © 2026</p>
+  </div>
+</div>
+
+<!-- ═══ TOAST ═══════════════════════════════════════════════════════ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ═══ APP ══════════════════════════════════════════════════════════ -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+<div class="sidebar-logo">
+  <img src="images.png" alt="OGA Logo" style="width: 40px; height: 40px; border-radius: 8px; object-fit: contain; margin-right: 10px;">
+  <div class="sidebar-logo-text"><h3>OGA Warehouse</h3><p>Pro v2.1</p></div>
+</div>
+<!--<div class="sidebar-logo">-->
+ <!-- <div class="login-logo-icon">OGA</div>-->-->
+<!--<img src="https://images.yousayhrsay.com/company/logo/15977/26279/15977_1648450146_logo.jpg" alt="OGA Logo" style="width: 80px; height: 80px; border-radius: 16px; margin-bottom: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">-->
+ <!-- <div class="sidebar-logo-text"><h3>OGA Warehouse </h3><p>Pro v2.1</p></div>-->
+<!--</div>-->   
+ <div class="user-badge">
+      <div class="user-avatar" id="sidebarAvatar">PJ</div>
+      <div class="user-info"><p id="sidebarName">PITAK JUISAMPHUN</p><span id="sidebarRole">Administrator</span></div>
+    </div>
+    <nav>
+      <div class="nav-section">เมนูหลัก</div>
+      <div class="nav-item active" onclick="showPage('dashboard')"><div class="icon">📊</div><span>แดชบอร์ด</span></div>
+      <div class="nav-item" onclick="showPage('warehouse')"><div class="icon">🏭</div><span>คลังสินค้า</span></div>
+      <div class="nav-item" onclick="showPage('product')"><div class="icon">📦</div><span>สินค้า</span></div>
+      <div class="nav-item" onclick="showPage('category')"><div class="icon">🏷</div><span>หมวดหมู่</span></div>
+      <div class="nav-item" onclick="showPage('customer')"><div class="icon">👥</div><span>ลูกค้า</span></div>
+      <div class="nav-section">การเคลื่อนไหว</div>
+      <div class="nav-item" onclick="showPage('stockin')"><div class="icon">📥</div><span>รับสินค้า (Stock In)</span></div>
+      <div class="nav-item" onclick="showPage('stockout')"><div class="icon">📤</div><span>จ่ายสินค้า (Stock Out)</span></div>
+      <div class="nav-item" onclick="showPage('movement')"><div class="icon">🔄</div><span>เคลื่อนไหวสต็อก</span></div>
+      <div class="nav-section">บาร์โค้ด / สติ๊กเกอร์</div>
+      <div class="nav-item" onclick="showPage('barcodeDesigner')"><div class="icon">🎨</div><span>ออกแบบสติ๊กเกอร์</span></div>
+      <div class="nav-item" onclick="showPage('printJob')"><div class="icon">🖨</div><span>สั่งพิมพ์</span></div>
+      <div class="nav-item" onclick="showPage('barcodeTemplate')"><div class="icon">📋</div><span>เทมเพลต</span></div>
+      <div class="nav-section">รายงาน</div>
+      <div class="nav-item" onclick="showPage('report')"><div class="icon">📈</div><span>รายงาน</span></div>
+      <div class="nav-section">ระบบ</div>
+      <div class="nav-item" onclick="showPage('settings')"><div class="icon">⚙️</div><span>ตั้งค่าระบบ</span></div>
+      <div class="nav-item" onclick="showPage('help')"><div class="icon">📖</div><span>คู่มือใช้งาน</span></div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="doLogout()">🚪 ออกจากระบบ</button>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-search">
+      <span>🔍</span>
+      <input type="text" placeholder="ค้นหา..." id="globalSearch" oninput="globalSearchFn()">
+    </div>
+    <div class="header-right">
+      <div class="data-source-badge badge-gray" id="dataSourceBadge" onclick="showPage('settings')">
+        <span class="pulse">●</span><span id="dataSourceLabel">💾 Local Storage</span>
+      </div>
+      <button class="notif-btn">🔔<div class="notif-badge"></div></button>
+      <div class="user-chip">
+        <div class="user-chip-avatar" id="headerAvatar">PJ</div>
+        <div><p id="headerName">PITAK JUISAMPHUN</p><span id="headerEmail">pitak.juy@gmail.com</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1>สวัสดี, <span id="greetName">PITAK JUISAMPHUN</span> 👋</h1>
+        <p>ภาพรวมระบบคลังสินค้า OGA International</p>
+      </div>
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">📊 สรุปสินค้าตามคลัง</span><button class="btn btn-ghost btn-sm" onclick="showPage('report')">ดูรายงาน</button></div>
+          <div class="chart-wrap"><div class="bar-chart" id="warehouseChart"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">🔄 การเคลื่อนไหวล่าสุด</span><button class="btn btn-ghost btn-sm" onclick="showPage('movement')">ดูทั้งหมด</button></div>
+          <div class="mv-list" id="recentMovement"></div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:16px">
+        <div class="card"><div class="card-header"><span class="card-title">⚠️ สินค้าใกล้หมด (Min Stock)</span></div><div id="lowStockList"></div></div>
+        <div class="card"><div class="card-header"><span class="card-title">📅 สินค้าใกล้หมดอายุ</span></div><div id="expiryList"></div></div>
+      </div>
+    </div>
+
+    <!-- WAREHOUSE -->
+    <div class="page" id="page-warehouse">
+      <div class="page-header"><h1>🏭 คลังสินค้า</h1><p>จัดการข้อมูลคลังสินค้าทั้งหมด</p></div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">รายการคลังสินค้า (<span id="warehouseCount">0</span>)</span>
+          <div class="card-actions">
+            <button class="btn btn-ghost btn-sm" onclick="renderWarehouses()">🔄 รีเฟรช</button>
+            <button class="btn btn-primary btn-sm" onclick="openModal('modalWarehouse')">+ เพิ่มคลัง</button>
+          </div>
+        </div>
+        <div class="search-bar"><div class="search-input-wrap"><input type="text" placeholder="ค้นหาคลังสินค้า..." oninput="filterTable('warehouseTable',this.value)"></div></div>
+        <div class="table-wrap"><table><thead><tr><th>รหัส</th><th>ชื่อคลัง</th><th>จังหวัด</th><th>ผู้จัดการ</th><th>ความจุ</th><th>สถานะ</th><th class="th-action">จัดการ</th></tr></thead><tbody id="warehouseTable"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- PRODUCT -->
+    <div class="page" id="page-product">
+      <div class="page-header"><h1>📦 สินค้า</h1><p>จัดการข้อมูลสินค้าและสต็อก</p></div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">รายการสินค้า (<span id="productCount">0</span>)</span>
+          <div class="card-actions">
+            <button class="btn btn-ghost btn-sm" onclick="renderProducts()">🔄</button>
+            <button class="btn btn-info btn-sm" onclick="exportProducts()">📥 Export</button>
+            <button class="btn btn-primary btn-sm" onclick="openModal('modalProduct')">+ เพิ่มสินค้า</button>
+          </div>
+        </div>
+        <div class="search-bar">
+          <div class="search-input-wrap"><input type="text" placeholder="ค้นหา SKU, ชื่อสินค้า, Barcode..." oninput="filterTable('productTable',this.value)"></div>
+          <select class="btn btn-ghost btn-sm" id="filterWarehouse" onchange="renderProducts()"><option value="">ทุกคลัง</option></select>
+          <select class="btn btn-ghost btn-sm" id="filterCategory" onchange="renderProducts()"><option value="">ทุกหมวด</option></select>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>SKU</th><th>ชื่อสินค้า</th><th>หมวดหมู่</th><th>คลัง</th><th>จำนวน</th><th>Expiry</th><th>LOT</th><th>Serial</th><th>ราคาขาย</th><th>สถานะ</th><th class="th-action">จัดการ</th></tr></thead><tbody id="productTable"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- CATEGORY -->
+    <div class="page" id="page-category">
+      <div class="page-header"><h1>🏷 หมวดหมู่สินค้า</h1></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">หมวดหมู่ (<span id="categoryCount">0</span>)</span><button class="btn btn-primary btn-sm" onclick="openModal('modalCategory')">+ เพิ่มหมวดหมู่</button></div>
+        <div class="table-wrap"><table><thead><tr><th>รหัส</th><th>ชื่อหมวดหมู่</th><th>คำอธิบาย</th><th>สถานะ</th><th class="th-action">จัดการ</th></tr></thead><tbody id="categoryTable"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- CUSTOMER -->
+    <div class="page" id="page-customer">
+      <div class="page-header"><h1>👥 ลูกค้า</h1></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">ลูกค้า (<span id="customerCount">0</span>)</span><button class="btn btn-primary btn-sm" onclick="openModal('modalCustomer')">+ เพิ่มลูกค้า</button></div>
+        <div class="table-wrap"><table><thead><tr><th>รหัส</th><th>ชื่อ</th><th>ประเภท</th><th>ติดต่อ</th><th>โทร</th><th>เครดิต</th><th>สถานะ</th><th class="th-action">จัดการ</th></tr></thead><tbody id="customerTable"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- STOCK IN -->
+    <div class="page" id="page-stockin">
+      <div class="page-header"><h1>📥 รับสินค้า (Stock In)</h1><p>บันทึกการรับสินค้าเข้าคลัง</p></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">📝 ฟอร์มรับสินค้า</span></div>
+          <div class="form-row form-row-2">
+            <div class="field field-required"><label>เลขที่เอกสาร</label><input type="text" id="si_ref" placeholder="RCV-2026-001"></div>
+            <div class="field field-required"><label>วันที่รับ</label><input type="date" id="si_date"></div>
+          </div>
+          <div class="form-row form-row-2">
+            <div class="field field-required"><label>คลังสินค้า</label><select id="si_warehouse"><option value="">-- เลือกคลัง --</option></select></div>
+            <div class="field field-required"><label>สินค้า</label><select id="si_product"><option value="">-- เลือกสินค้า --</option></select></div>
+          </div>
+          <div class="form-row form-row-3">
+            <div class="field field-required"><label>จำนวน</label><input type="number" id="si_qty" min="1" placeholder="0"></div>
+            <div class="field"><label>LOT No.</label><input type="text" id="si_lot" placeholder="LOT001"></div>
+            <div class="field"><label>Serial No.</label><input type="text" id="si_serial" placeholder="SN001"></div>
+          </div>
+          <div class="form-row form-row-2">
+            <div class="field"><label>วันหมดอายุ</label><input type="date" id="si_expiry"></div>
+            <div class="field"><label>ซัพพลายเออร์</label><input type="text" id="si_supplier" placeholder="ชื่อซัพพลายเออร์"></div>
+          </div>
+          <div class="field" style="margin-bottom:14px"><label>หมายเหตุ</label><textarea id="si_notes" placeholder="หมายเหตุ..."></textarea></div>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-success" onclick="submitStockIn()" style="flex:1">✅ บันทึกรับสินค้า</button>
+            <button class="btn btn-ghost" onclick="clearStockIn()">🗑 ล้างข้อมูล</button>
+          </div>
+        </div>
+        <div class="card"><div class="card-header"><span class="card-title">📋 รับสินค้าล่าสุด</span></div><div class="mv-list" id="recentStockIn"></div></div>
+      </div>
+    </div>
+
+    <!-- STOCK OUT -->
+    <div class="page" id="page-stockout">
+      <div class="page-header"><h1>📤</h1><p>บันทึกการจ่ายสินค้าออกคลัง</p></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">📝 ฟอร์มจ่ายสินค้า</span></div>
+          <div class="form-row form-row-2">
+            <div class="field field-required"><label>เลขที่เอกสาร</label><input type="text" id="so_ref" placeholder="ISS-2026-001"></div>
+            <div class="field field-required"><label>ประเภท</label><select id="so_type"><option value="issue">จ่ายสินค้า (Issue)</option><option value="transfer_out">โอนออก (Transfer Out)</option><option value="adjust">ปรับยอด (Adjust)</option></select></div>
+          </div>
+          <div class="form-row form-row-2">
+            <div class="field field-required"><label>คลังต้นทาง</label><select id="so_warehouse"><option value="">-- เลือกคลัง --</option></select></div>
+            <div class="field"><label>ลูกค้า</label><select id="so_customer"><option value="">-- เลือกลูกค้า --</option></select></div>
+          </div>
+          <div class="form-row form-row-2">
+            <div class="field field-required"><label>สินค้า</label><select id="so_product"><option value="">-- เลือกสินค้า --</option></select></div>
+            <div class="field field-required"><label>จำนวน</label><input type="number" id="so_qty" min="1" placeholder="0"></div>
+          </div>
+          <div class="form-row form-row-3">
+            <div class="field"><label>LOT No.</label><input type="text" id="so_lot"></div>
+            <div class="field"><label>Serial No.</label><input type="text" id="so_serial"></div>
+            <div class="field"><label>คลังปลายทาง</label><select id="so_to_warehouse"><option value="">-- โอนไปคลัง --</option></select></div>
+          </div>
+          <div class="field" style="margin-bottom:14px"><label>หมายเหตุ</label><textarea id="so_notes"></textarea></div>
+          <button class="btn btn-danger" onclick="submitStockOut()" style="width:100%">✅ บันทึกจ่ายสินค้า</button>
+        </div>
+        <div class="card"><div class="card-header"><span class="card-title">📋 จ่ายสินค้าล่าสุด</span></div><div class="mv-list" id="recentStockOut"></div></div>
+      </div>
+    </div>
+
+    <!-- MOVEMENT -->
+    <div class="page" id="page-movement">
+      <div class="page-header"><h1>🔄 ประวัติการเคลื่อนไหวสต็อก</h1></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">การเคลื่อนไหวทั้งหมด (<span id="movementCount">0</span>)</span><button class="btn btn-ghost btn-sm" onclick="exportMovement()">📥 Export CSV</button></div>
+        <div class="search-bar">
+          <div class="search-input-wrap"><input type="text" placeholder="ค้นหาเลขที่เอกสาร, สินค้า..." oninput="filterTable('movementTable',this.value)"></div>
+          <select class="btn btn-ghost btn-sm" id="filterMvType" onchange="renderMovement()"><option value="">ทุกประเภท</option><option value="receive">รับสินค้า</option><option value="issue">จ่ายสินค้า</option><option value="transfer_out">โอนออก</option><option value="adjust">ปรับยอด</option></select>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>เลขที่</th><th>ประเภท</th><th>สินค้า</th><th>คลัง</th><th>จำนวน</th><th>LOT</th><th>Serial</th><th>Expiry</th><th>วันที่</th><th>สถานะ</th></tr></thead><tbody id="movementTable"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- BARCODE DESIGNER -->
+    <div class="page" id="page-barcodeDesigner">
+      <div class="page-header"><h1>🎨 ออกแบบสติ๊กเกอร์บาร์โค้ด</h1><p>ออกแบบ Layout ได้เองทุก Format — Print-ready 100%</p></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">⚙️ ตั้งค่าสติ๊กเกอร์</span></div>
+          <div class="form-row form-row-2">
+            <div class="field"><label>ประเภทบาร์โค้ด</label><select id="bc_type" onchange="previewBarcode()">
+              <option value="CODE128">Code 128 (ทั่วไป)</option>
+              <option value="QR">QR Code</option>
+              <option value="EAN13">EAN-13 (ขายปลีก)</option>
+              <option value="CODE39">Code 39</option>
+              <option value="EAN8">EAN-8</option>
+              <option value="ITF">ITF-14 (กล่องสินค้า)</option>
+            </select>
+            <div id="bcTypeHint" style="display:none;font-size:11px;color:#007AFF;background:#F0F8FF;border-radius:6px;padding:5px 8px;margin-top:4px"></div>
+            </div>
+            <div class="field"><label>ขนาดฉลาก</label><select id="bc_size"><option value="50x30">50×30 มม.</option><option value="80x50">80×50 มม.</option><option value="100x50">100×50 มม.</option><option value="40x25">40×25 มม.</option><option value="custom">กำหนดเอง</option></select></div>
+          </div>
+          <div class="form-row form-row-2" id="customSizeRow" style="display:none">
+            <div class="field"><label>กว้าง (มม.)</label><input type="number" id="bc_w" value="50" oninput="previewBarcode()"></div>
+            <div class="field"><label>สูง (มม.)</label><input type="number" id="bc_h" value="30" oninput="previewBarcode()"></div>
+          </div>
+          <div class="field" style="margin-bottom:14px"><label>สินค้า</label><select id="bc_product" onchange="fillBarcodeProduct()"><option value="">-- เลือกสินค้า หรือกรอกเอง --</option></select></div>
+          <div class="form-row form-row-2">
+            <div class="field"><label>ค่า Barcode</label><input type="text" id="bc_value" value="8851234567890" oninput="previewBarcode()"></div>
+            <div class="field"><label>ชื่อสินค้า</label><input type="text" id="bc_name" value="สายเคเบิล UTP Cat6" oninput="previewBarcode()"></div>
+          </div>
+          <div class="form-row form-row-3">
+            <div class="field"><label>LOT No.</label><input type="text" id="bc_lot" oninput="previewBarcode()"></div>
+            <div class="field"><label>Serial No.</label><input type="text" id="bc_serial" oninput="previewBarcode()"></div>
+            <div class="field"><label>Expiry Date</label><input type="date" id="bc_expiry" oninput="previewBarcode()"></div>
+          </div>
+          <div class="form-row form-row-2">
+            <div class="field"><label>ราคา (฿)</label><input type="text" id="bc_price" oninput="previewBarcode()"></div>
+            <div class="field"><label>จำนวนพิมพ์</label><input type="number" id="bc_copies" value="1" min="1" max="1000"></div>
+          </div>
+          <hr class="section-divider">
+          <p style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:10px;">แสดงข้อมูลบนฉลาก</p>
+          <div class="switch-row"><div class="switch-label"><h4>ชื่อสินค้า</h4></div><label class="switch"><input type="checkbox" id="bc_showName" checked onchange="previewBarcode()"><span class="slider"></span></label></div>
+          <div class="switch-row"><div class="switch-label"><h4>SKU / Barcode Value</h4></div><label class="switch"><input type="checkbox" id="bc_showSku" checked onchange="previewBarcode()"><span class="slider"></span></label></div>
+          <div class="switch-row"><div class="switch-label"><h4>ราคาขาย</h4></div><label class="switch"><input type="checkbox" id="bc_showPrice" onchange="previewBarcode()"><span class="slider"></span></label></div>
+          <div class="switch-row"><div class="switch-label"><h4>LOT No.</h4></div><label class="switch"><input type="checkbox" id="bc_showLot" onchange="previewBarcode()"><span class="slider"></span></label></div>
+          <div class="switch-row"><div class="switch-label"><h4>Serial No.</h4></div><label class="switch"><input type="checkbox" id="bc_showSerial" onchange="previewBarcode()"><span class="slider"></span></label></div>
+          <div class="switch-row"><div class="switch-label"><h4>วันหมดอายุ</h4></div><label class="switch"><input type="checkbox" id="bc_showExpiry" onchange="previewBarcode()"><span class="slider"></span></label></div>
+          <div style="display:flex;gap:10px;margin-top:16px">
+            <button class="btn btn-primary" onclick="saveTemplate()" style="flex:1">💾 บันทึกเทมเพลต</button>
+            <button class="btn btn-success" onclick="printBarcode()" style="flex:1">🖨 พิมพ์</button>
+            <button class="btn btn-info btn-sm" onclick="addToPrintQueue()">+ คิว</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">👁 ตัวอย่างฉลาก</span><button class="btn btn-ghost btn-sm" onclick="previewBarcode()">🔄 รีเฟรช</button></div>
+          <div class="bc-canvas-wrap"><div class="bc-preview-label" id="bcLabel"><div style="color:var(--text3);font-size:13px">⏳ กำลังโหลด...</div></div></div>
+          <div style="margin-top:16px">
+            <p style="font-size:12px;color:var(--text2);margin-bottom:8px;">📋 คิวพิมพ์</p>
+            <div id="printQueueList" style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto;"></div>
+            <button class="btn btn-success" onclick="printAllQueue()" style="width:100%;margin-top:10px">🖨 พิมพ์คิวทั้งหมด</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRINT JOBS -->
+    <div class="page" id="page-printJob">
+      <div class="page-header"><h1>🖨 งานพิมพ์</h1></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">คิวงานพิมพ์ (<span id="printJobCount">0</span>)</span><button class="btn btn-primary btn-sm" onclick="showPage('barcodeDesigner')">+ สร้างงานพิมพ์</button></div>
+        <div class="table-wrap"><table><thead><tr><th>สินค้า</th><th>SKU</th><th>ประเภทบาร์โค้ด</th><th>ขนาด</th><th>จำนวน</th><th>LOT</th><th>Serial</th><th>Expiry</th><th>สถานะ</th><th class="th-action">จัดการ</th></tr></thead><tbody id="printJobTable"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- BARCODE TEMPLATE -->
+    <div class="page" id="page-barcodeTemplate">
+      <div class="page-header"><h1>📋 เทมเพลตบาร์โค้ด</h1></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">เทมเพลต (<span id="templateCount">0</span>)</span><button class="btn btn-primary btn-sm" onclick="showPage('barcodeDesigner')">+ สร้างเทมเพลต</button></div>
+        <div class="table-wrap"><table><thead><tr><th>ชื่อเทมเพลต</th><th>ประเภทบาร์โค้ด</th><th>ขนาด</th><th>จำนวนเริ่มต้น</th><th>Default</th><th class="th-action">จัดการ</th></tr></thead><tbody id="barcodeTemplateTable"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- REPORT -->
+    <div class="page" id="page-report">
+      <div class="page-header"><h1>📈 รายงาน</h1></div>
+      <div class="settings-tabs">
+        <div class="settings-tab active" onclick="switchReportTab('stock',this)">📦 สต็อกคงเหลือ</div>
+        <div class="settings-tab" onclick="switchReportTab('movement',this)">🔄 ประวัติเคลื่อนไหว</div>
+        <div class="settings-tab" onclick="switchReportTab('expiry',this)">📅 วันหมดอายุ</div>
+        <div class="settings-tab" onclick="switchReportTab('value',this)">💰 มูลค่าสต็อก</div>
+      </div>
+      <div id="reportStock" class="report-tab-content" style="display:block">
+        <div class="card"><div class="card-header"><span class="card-title">สต็อกคงเหลือปัจจุบัน</span><button class="btn btn-info btn-sm" onclick="exportReport('stock')">📥 Export CSV</button></div><div class="table-wrap"><table><thead><tr><th>SKU</th><th>ชื่อสินค้า</th><th>คลัง</th><th>จำนวน</th><th>Min</th><th>สถานะ</th><th>มูลค่า</th></tr></thead><tbody id="reportStockTable"></tbody></table></div></div>
+      </div>
+      <div id="reportMovement" class="report-tab-content">
+        <div class="card">
+          <div class="card-header"><span class="card-title">ประวัติการเคลื่อนไหว</span><button class="btn btn-info btn-sm" onclick="exportReport('movement')">📥 Export CSV</button></div>
+          <div class="form-row form-row-4" style="margin-bottom:16px">
+            <div class="field"><label>จากวันที่</label><input type="date" id="rpt_from"></div>
+            <div class="field"><label>ถึงวันที่</label><input type="date" id="rpt_to"></div>
+            <div class="field"><label>ประเภท</label><select id="rpt_type"><option value="">ทั้งหมด</option><option value="receive">รับ</option><option value="issue">จ่าย</option></select></div>
+            <div class="field" style="justify-content:flex-end"><label>&nbsp;</label><button class="btn btn-primary" onclick="renderReportMovement()">🔍 ค้นหา</button></div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>เลขที่</th><th>ประเภท</th><th>สินค้า</th><th>จำนวน</th><th>LOT</th><th>Expiry</th><th>วันที่</th></tr></thead><tbody id="reportMovementTable"></tbody></table></div>
+        </div>
+      </div>
+      <div id="reportExpiry" class="report-tab-content">
+        <div class="card"><div class="card-header"><span class="card-title">สินค้าใกล้หมดอายุ (90 วัน)</span></div><div class="table-wrap"><table><thead><tr><th>SKU</th><th>ชื่อสินค้า</th><th>LOT</th><th>วันหมดอายุ</th><th>เหลืออีก (วัน)</th><th>จำนวน</th></tr></thead><tbody id="reportExpiryTable"></tbody></table></div></div>
+      </div>
+      <div id="reportValue" class="report-tab-content">
+        <div class="card"><div class="card-header"><span class="card-title">มูลค่าสต็อกรวม</span></div><div class="table-wrap"><table><thead><tr><th>คลัง</th><th>จำนวนรายการ</th><th>มูลค่าต้นทุน</th><th>มูลค่าขาย</th><th>กำไรรวม</th></tr></thead><tbody id="reportValueTable"></tbody></table></div></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="page-header"><h1>⚙️ ตั้งค่าระบบ</h1></div>
+      <div class="settings-tabs">
+        <div class="settings-tab active" onclick="switchSettingsTab('connection',this)">🔌 เชื่อมต่อข้อมูล</div>
+        <div class="settings-tab" onclick="switchSettingsTab('company',this)">🏢 บริษัท</div>
+        <div class="settings-tab" onclick="switchSettingsTab('user',this)">👤 ผู้ใช้งาน</div>
+        <div class="settings-tab" onclick="switchSettingsTab('printer',this)">🖨 เครื่องพิมพ์</div>
+        <div class="settings-tab" onclick="switchSettingsTab('gas',this)">📊 Google Apps Script</div>
+        <div class="settings-tab" onclick="switchSettingsTab('sql',this)">🛢 SQL Schema</div>
+      </div>
+      <div id="tab-connection">
+        <div class="card">
+          <div class="card-header"><span class="card-title">🔌 ตั้งค่าแหล่งข้อมูลหลัก</span></div>
+          <div class="form-row form-row-2">
+            <div class="field"><label>แหล่งข้อมูล</label><select id="s_source" onchange="switchSourceUI()"><option value="local">💾 Local Storage (Demo)</option><option value="sheets">📊 Google Sheets</option><option value="mysql">🛢 MySQL</option><option value="postgresql">🐘 PostgreSQL</option><option value="mssql">🪟 SQL Server</option></select></div>
+            <div class="field"><label>สถานะ</label><div style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--bg);border-radius:9px;border:1.5px solid var(--border)"><span style="color:var(--success)" class="pulse">●</span><span style="font-size:13px" id="connStatusText">เชื่อมต่อแล้ว</span></div></div>
+          </div>
+          <div id="sheetsConfig" style="display:none">
+            <hr class="section-divider"><p style="font-size:13px;font-weight:700;margin-bottom:12px">📊 Google Sheets Configuration</p>
+            <div class="form-row form-row-2">
+              <div class="field"><label>Spreadsheet ID</label><input type="text" id="s_sheet_id" value="1_MOnjdK7jOOJz8LElBFZaQbH6-nYHApI2dpuyrU0iFE"></div>
+              <div class="field"><label>GAS Web App URL</label><input type="text" id="s_gas_url" placeholder="https://script.google.com/macros/s/.../exec"></div>
+            </div>
+            <div class="form-row form-row-2">
+              <div class="field"><label>API Key</label><input type="text" id="s_api_key" placeholder="API Key"></div>
+              <div class="field"><label>Secret Key</label><input type="text" id="s_secret" placeholder="Secret Key"></div>
+            </div>
+          </div>
+          <div id="sqlConfig" style="display:none">
+            <hr class="section-divider"><p style="font-size:13px;font-weight:700;margin-bottom:12px">🛢 SQL Database Configuration</p>
+            <div class="form-row form-row-3">
+              <div class="field"><label>Host</label><input type="text" id="s_sql_host" value="localhost"></div>
+              <div class="field"><label>Port</label><input type="text" id="s_sql_port" value="3306"></div>
+              <div class="field"><label>Database Name</label><input type="text" id="s_sql_db" value="oga_warehouse"></div>
+            </div>
+            <div class="form-row form-row-2">
+              <div class="field"><label>Username</label><input type="text" id="s_sql_user" value="root"></div>
+              <div class="field"><label>Password</label><input type="password" id="s_sql_pass"></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-primary" onclick="saveConnectionSettings()">💾 บันทึก</button>
+            <button class="btn btn-ghost" onclick="testConnection()">🔍 ทดสอบการเชื่อมต่อ</button>
+            <button class="btn btn-success" onclick="syncData()">🔄 ซิงค์ข้อมูล</button>
+          </div>
+        </div>
+      </div>
+      <div id="tab-company" style="display:none">
+        <div class="card">
+          <div class="card-header"><span class="card-title">🏢 ข้อมูลบริษัท</span></div>
+          <div class="form-row form-row-2"><div class="field"><label>ชื่อบริษัท</label><input type="text" id="co_name" value="OGA International Co., Ltd."></div><div class="field"><label>Tax ID</label><input type="text" id="co_tax"></div></div>
+          <div class="form-row form-row-2"><div class="field"><label>โทรศัพท์</label><input type="text" id="co_phone"></div><div class="field"><label>อีเมล</label><input type="email" id="co_email"></div></div>
+          <button class="btn btn-primary" onclick="showToast('บันทึกข้อมูลบริษัทแล้ว','success')">💾 บันทึก</button>
+        </div>
+      </div>
+      <div id="tab-user" style="display:none">
+        <div class="card">
+          <div class="card-header"><span class="card-title">👤 ผู้ใช้งาน</span><button class="btn btn-primary btn-sm" onclick="openModal('modalUser')">+ เพิ่มผู้ใช้</button></div>
+          <div class="table-wrap"><table><thead><tr><th>ชื่อ</th><th>อีเมล</th><th>Role</th><th>คลัง</th><th>สถานะ</th></tr></thead><tbody id="userTable"><tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text3)">ไม่มีผู้ใช้งาน</td></tr></tbody></table></div>
+        </div>
+      </div>
+      <div id="tab-printer" style="display:none">
+        <div class="card">
+          <div class="card-header"><span class="card-title">🖨 เครื่องพิมพ์</span><button class="btn btn-primary btn-sm" onclick="openModal('modalPrinter')">+ เพิ่มเครื่องพิมพ์</button></div>
+          <div class="table-wrap"><table><thead><tr><th>ชื่อเครื่อง</th><th>ประเภท</th><th>IP Address</th><th>Port</th><th>ขนาดกระดาษ</th><th>Default</th><th>สถานะ</th><th class="th-action">จัดการ</th></tr></thead><tbody id="printerTable"></tbody></table></div>
+        </div>
+      </div>
+      <div id="tab-gas" style="display:none">
+        <div class="card">
+          <div class="card-header"><span class="card-title">📊 Google Apps Script — Web App API</span></div>
+          <div style="background:#1E1E1E;border-radius:12px;padding:20px;overflow-x:auto;max-height:500px;overflow-y:auto"><pre style="color:#D4D4D4;font-size:12px;font-family:'IBM Plex Mono',monospace;white-space:pre-wrap" id="gasCodeDisplay"></pre></div>
+          <div style="margin-top:12px;display:flex;gap:10px">
+            <button class="btn btn-primary" onclick="copyGASCode()">📋 คัดลอก Code</button>
+            <a href="https://script.google.com/home" target="_blank" class="btn btn-ghost">🔗 เปิด Google Apps Script</a>
+          </div>
+        </div>
+      </div>
+      <div id="tab-sql" style="display:none">
+        <div class="card">
+          <div class="card-header"><span class="card-title">🛢 SQL Schema</span><select id="sqlDialect" onchange="renderSQLSchema()" class="btn btn-ghost btn-sm"><option value="mysql">MySQL</option><option value="postgresql">PostgreSQL</option><option value="mssql">SQL Server</option></select></div>
+          <div style="background:#1E1E1E;border-radius:12px;padding:20px;overflow-x:auto;max-height:600px;overflow-y:auto"><pre style="color:#D4D4D4;font-size:11.5px;font-family:'IBM Plex Mono',monospace;white-space:pre-wrap" id="sqlDisplay"></pre></div>
+          <button class="btn btn-primary" style="margin-top:12px" onclick="copySQLCode()">📋 คัดลอก SQL</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HELP -->
+    <div class="page" id="page-help">
+      <div class="page-header"><h1>📖 คู่มือการใช้งาน</h1></div>
+      <div class="grid-2">
+        <div class="card"><div class="card-header"><span class="card-title">🚀 เริ่มต้นใช้งาน</span></div><div style="display:flex;flex-direction:column;gap:12px;font-size:13px;color:var(--text2)"><div>📌 <strong>1.</strong> กดปุ่ม <strong>เข้าสู่ระบบ</strong> ด้วย Email และ Password ใดก็ได้</div><div>📌 <strong>2.</strong> ตั้งค่า Google Sheet ที่ ⚙️ Settings → เชื่อมต่อข้อมูล</div><div>📌 <strong>3.</strong> คัดลอก GAS Script จากแท็บ Google Apps Script ไปวางใน script.google.com</div><div>📌 <strong>4.</strong> Deploy → Web App → Execute as Me → Anyone → คัดลอก URL มาใส่ในระบบ</div><div>📌 <strong>5.</strong> กด ซิงค์ข้อมูล เพื่อดึงข้อมูลจาก Google Sheets</div></div></div>
+        <div class="card"><div class="card-header"><span class="card-title">🔑 Features สำคัญ</span></div><div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text2)"><div>✅ <strong>Lot Control</strong> — ติดตาม LOT ทุกการเคลื่อนไหว</div><div>✅ <strong>Serial Control</strong> — ควบคุม Serial Number รายชิ้น</div><div>✅ <strong>Expiry Date</strong> — แจ้งเตือนสินค้าใกล้หมดอายุ</div><div>✅ <strong>Barcode Designer</strong> — Code128/QR/EAN13 พิมพ์ได้จริง</div><div>✅ <strong>Multi-Warehouse</strong> — รองรับหลายคลังสินค้า</div><div>✅ <strong>Google Sheets Sync</strong> — Real-time ผ่าน GAS API</div><div>✅ <strong>SQL Support</strong> — MySQL, PostgreSQL, SQL Server</div></div></div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ═══ MODALS ════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalWarehouse">
+  <div class="modal modal-md">
+    <div class="modal-header"><h3 id="modalWarehouseTitle">เพิ่มคลังสินค้า</h3><button class="modal-close" onclick="closeModal('modalWarehouse')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row form-row-2"><div class="field field-required"><label>รหัสคลัง</label><input type="text" id="wh_code" placeholder="WH-BKK-01"></div><div class="field field-required"><label>ชื่อคลัง</label><input type="text" id="wh_name" placeholder="ชื่อคลังสินค้า"></div></div>
+      <div class="form-row form-row-2"><div class="field"><label>จังหวัด</label><input type="text" id="wh_province"></div><div class="field"><label>ความจุ</label><input type="number" id="wh_cap" placeholder="5000"></div></div>
+      <div class="form-row form-row-2"><div class="field"><label>ผู้จัดการ</label><input type="text" id="wh_manager"></div><div class="field"><label>โทรศัพท์</label><input type="text" id="wh_phone"></div></div>
+      <div class="field"><label>ที่อยู่</label><textarea id="wh_address" placeholder="ที่อยู่คลังสินค้า"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modalWarehouse')">ยกเลิก</button><button class="btn btn-primary" onclick="saveWarehouse()">💾 บันทึก</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalProduct">
+  <div class="modal modal-xl">
+    <div class="modal-header"><h3 id="modalProductTitle">เพิ่มสินค้า</h3><button class="modal-close" onclick="closeModal('modalProduct')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row form-row-3"><div class="field field-required"><label>SKU</label><input type="text" id="p_sku" placeholder="ELEC-001"></div><div class="field field-required"><label>ชื่อสินค้า</label><input type="text" id="p_name"></div><div class="field"><label>Barcode</label><input type="text" id="p_barcode" placeholder="8851234567890"></div></div>
+      <div class="form-row form-row-3"><div class="field"><label>หมวดหมู่</label><select id="p_category"><option value="">-- เลือกหมวด --</option></select></div><div class="field field-required"><label>คลังสินค้า</label><select id="p_warehouse"><option value="">-- เลือกคลัง --</option></select></div><div class="field"><label>ซัพพลายเออร์</label><input type="text" id="p_supplier"></div></div>
+      <div class="form-row form-row-4"><div class="field"><label>ราคาต้นทุน</label><input type="number" id="p_cost" placeholder="0"></div><div class="field"><label>ราคาขาย</label><input type="number" id="p_price" placeholder="0"></div><div class="field"><label>Min Stock</label><input type="number" id="p_min" value="0"></div><div class="field"><label>หน่วย</label><input type="text" id="p_unit" placeholder="piece/box/kg"></div></div>
+      <div class="form-row form-row-3"><div class="field"><label>Location</label><input type="text" id="p_location" placeholder="A-01-01"></div><div class="field"><label>วันหมดอายุ</label><input type="date" id="p_expiry"></div><div class="field"><label>สถานะ</label><select id="p_status"><option value="active">Active</option><option value="inactive">Inactive</option></select></div></div>
+      <hr class="section-divider">
+      <p style="font-size:12px;font-weight:700;margin-bottom:10px;color:var(--text2)">🔍 ควบคุมล็อต & ซีเรียล</p>
+      <div class="form-row form-row-3">
+        <div class="switch-row"><div class="switch-label"><h4>Lot Control</h4></div><label class="switch"><input type="checkbox" id="p_lot_ctrl"><span class="slider"></span></label></div>
+        <div class="switch-row"><div class="switch-label"><h4>Serial Control</h4></div><label class="switch"><input type="checkbox" id="p_serial_ctrl"><span class="slider"></span></label></div>
+        <div class="field"><label>LOT No. เริ่มต้น</label><input type="text" id="p_lot" placeholder="LOT001"></div>
+      </div>
+      <div class="field"><label>คำอธิบาย</label><textarea id="p_desc"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modalProduct')">ยกเลิก</button><button class="btn btn-primary" onclick="saveProduct()">💾 บันทึก</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalCategory">
+  <div class="modal modal-sm">
+    <div class="modal-header"><h3>เพิ่มหมวดหมู่</h3><button class="modal-close" onclick="closeModal('modalCategory')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row form-row-2"><div class="field field-required"><label>รหัส</label><input type="text" id="cat_code" placeholder="CAT-ELEC"></div><div class="field field-required"><label>ชื่อหมวดหมู่</label><input type="text" id="cat_name"></div></div>
+      <div class="field"><label>คำอธิบาย</label><textarea id="cat_desc"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modalCategory')">ยกเลิก</button><button class="btn btn-primary" onclick="saveCategory()">💾 บันทึก</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalCustomer">
+  <div class="modal modal-lg">
+    <div class="modal-header"><h3>เพิ่มลูกค้า</h3><button class="modal-close" onclick="closeModal('modalCustomer')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row form-row-3"><div class="field field-required"><label>รหัสลูกค้า</label><input type="text" id="cu_code" placeholder="CUST-001"></div><div class="field field-required"><label>ชื่อ</label><input type="text" id="cu_name"></div><div class="field"><label>ประเภท</label><select id="cu_type"><option value="company">บริษัท</option><option value="government">หน่วยงานรัฐ</option><option value="cooperative">สหกรณ์</option><option value="individual">บุคคล</option></select></div></div>
+      <div class="form-row form-row-3"><div class="field"><label>ผู้ติดต่อ</label><input type="text" id="cu_contact"></div><div class="field"><label>โทรศัพท์</label><input type="text" id="cu_phone"></div><div class="field"><label>อีเมล</label><input type="email" id="cu_email"></div></div>
+      <div class="form-row form-row-3"><div class="field"><label>เครดิต (วัน)</label><input type="number" id="cu_credit" value="30"></div><div class="field"><label>Tax ID</label><input type="text" id="cu_tax"></div><div class="field"><label>จังหวัด</label><input type="text" id="cu_province"></div></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modalCustomer')">ยกเลิก</button><button class="btn btn-primary" onclick="saveCustomer()">💾 บันทึก</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalPrinter">
+  <div class="modal modal-md">
+    <div class="modal-header"><h3>เพิ่มเครื่องพิมพ์</h3><button class="modal-close" onclick="closeModal('modalPrinter')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row form-row-2"><div class="field field-required"><label>ชื่อเครื่องพิมพ์</label><input type="text" id="pr_name"></div><div class="field"><label>ประเภท</label><select id="pr_type"><option value="barcode">Barcode/Label</option><option value="inkjet">Inkjet</option><option value="laser">Laser</option><option value="thermal">Thermal</option></select></div></div>
+      <div class="form-row form-row-3"><div class="field"><label>IP Address</label><input type="text" id="pr_ip" placeholder="10.10.10.144"></div><div class="field"><label>Port</label><input type="text" id="pr_port" placeholder="SafeQ-PL1"></div><div class="field"><label>ขนาดกระดาษ</label><select id="pr_paper"><option value="50x30mm">50x30mm</option><option value="80x50mm">80x50mm</option><option value="100x50mm">100x50mm</option><option value="A4">A4</option></select></div></div>
+      <div class="switch-row"><div class="switch-label"><h4>ตั้งเป็น Default</h4></div><label class="switch"><input type="checkbox" id="pr_default"><span class="slider"></span></label></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modalPrinter')">ยกเลิก</button><button class="btn btn-primary" onclick="savePrinter()">💾 บันทึก</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalUser">
+  <div class="modal modal-md">
+    <div class="modal-header"><h3>เพิ่มผู้ใช้งาน</h3><button class="modal-close" onclick="closeModal('modalUser')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row form-row-2"><div class="field field-required"><label>ชื่อ-นามสกุล</label><input type="text" id="u_name"></div><div class="field field-required"><label>อีเมล</label><input type="email" id="u_email"></div></div>
+      <div class="form-row form-row-2"><div class="field"><label>Role</label><select id="u_role"><option value="admin">Admin</option><option value="manager">Manager</option><option value="user">User</option><option value="viewer">Viewer</option></select></div><div class="field"><label>คลัง</label><select id="u_warehouse"><option value="">ทุกคลัง</option></select></div></div>
+      <div class="field"><label>รหัสผ่าน</label><input type="password" id="u_pass"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modalUser')">ยกเลิก</button><button class="btn btn-primary" onclick="saveUser()">💾 บันทึก</button></div>
+  </div>
+</div>
+
+<!-- ═══ PRINT AREA ═══════════════════════════════════════════════════ -->
+<div id="printArea" style="display:none;position:fixed;top:0;left:0;width:100%;background:white;z-index:99999;padding:8px">
+  <div class="print-label-grid" id="printLabelGrid" style="display:flex;flex-wrap:wrap;gap:2px"></div>
+</div>
+
+<!-- ═══ SCRIPTS — external files = Cloudflare cannot inject ══════════ -->
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="oga_app.js"></script>
+</body>
+</html>
